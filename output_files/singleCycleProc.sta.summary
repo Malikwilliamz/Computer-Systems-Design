@@ -1,0 +1,77 @@
+------------------------------------------------------------
+Timing Analyzer Summary
+------------------------------------------------------------
+
+Type  : Slow 1200mV 85C Model Setup 'GClock'
+Slack : -15.226
+TNS   : -195.789
+
+Type  : Slow 1200mV 85C Model Setup 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : -2.992
+TNS   : -129.554
+
+Type  : Slow 1200mV 85C Model Hold 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : 0.000
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'GClock'
+Slack : 0.362
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'GClock'
+Slack : -3.000
+TNS   : -41.806
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : 0.186
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'GClock'
+Slack : -14.176
+TNS   : -181.618
+
+Type  : Slow 1200mV 0C Model Setup 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : -3.029
+TNS   : -138.663
+
+Type  : Slow 1200mV 0C Model Hold 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : -0.008
+TNS   : -0.008
+
+Type  : Slow 1200mV 0C Model Hold 'GClock'
+Slack : 0.324
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'GClock'
+Slack : -3.000
+TNS   : -41.851
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : -0.034
+TNS   : -0.443
+
+Type  : Fast 1200mV 0C Model Setup 'GClock'
+Slack : -6.007
+TNS   : -71.559
+
+Type  : Fast 1200mV 0C Model Setup 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : -0.854
+TNS   : -26.556
+
+Type  : Fast 1200mV 0C Model Hold 'GClock'
+Slack : 0.115
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : 0.159
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'GClock'
+Slack : -3.000
+TNS   : -24.920
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'Instructionrom:instructions|lpm_rom:u1|altrom:srom|altsyncram:rom_block|altsyncram_er01:auto_generated|ram_block1a0~porta_address_reg0'
+Slack : 0.207
+TNS   : 0.000
+
+------------------------------------------------------------

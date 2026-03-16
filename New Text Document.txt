@@ -1,0 +1,82 @@
+backup control unit
+
+dff : enarDFF_2
+		PORT MAP(
+			i_resetbar => i_resetbar ,
+			i_d => int_R_format	,
+			i_enable => '1',
+			i_clock => clk,
+			o_q	=> RegDst
+		);
+		
+	dff2 : enarDFF_2
+		PORT MAP(
+			i_resetbar => i_resetbar  ,
+			i_d => int_jump		,
+			i_enable => '1'	,
+			i_clock => clk		,
+			o_q	=> Jump			
+		);
+		
+	dff3 : enarDFF_2
+		PORT MAP(
+			i_resetbar => i_resetbar  ,
+			i_d => int_lw		,
+			i_enable => '1'	,
+			i_clock => clk		,
+			o_q	=> MemRead		
+		);
+		
+	dff4 : enarDFF_2
+		PORT MAP(
+			i_resetbar => i_resetbar  ,
+			i_d => int_lw		,
+			i_enable => '1'	,
+			i_clock => clk		,
+			o_q	=> MemtoReg	
+		);
+		
+	dff5 : enarDFF_2
+		PORT MAP(
+			i_resetbar => i_resetbar  ,
+			i_d => int_sw		,
+			i_enable => '1'	,
+			i_clock => clk		,
+			o_q	=> MemWrite	
+		);
+		
+	dff6 : enarDFF_2
+		PORT MAP(
+			i_resetbar => i_resetbar  ,
+			i_d => int_lw or int_sw		,
+			i_enable => '1'	,
+			i_clock => clk		,
+			o_q	=> ALUsrc	
+		);
+		
+	dff7 : enarDFF_2
+		PORT MAP(
+			i_resetbar => i_resetbar  ,
+			i_d => int_R_format or int_lw	,
+			i_enable => '1'	,
+			i_clock => clk		,
+			o_q	=> RegWrite		
+		);
+		
+	--dff8 : enarDFF_2
+	--	PORT MAP(
+	--		i_resetbar => i_resetbar  ,
+	--		i_d => int_beq		,
+	--		i_enable => '1'	,
+	--		i_clock => clk		,
+	--		o_q	=> ALUOp(0)	
+		--);
+		
+	--dff9 : enarDFF_2
+	--	PORT MAP(
+	--		i_resetbar => i_resetbar  ,
+	--		i_d => int_R_format		,
+	--		i_enable => '1'	,
+	--		i_clock => clk		,
+	--		o_q	=> ALUOp(1)		
+		--);
