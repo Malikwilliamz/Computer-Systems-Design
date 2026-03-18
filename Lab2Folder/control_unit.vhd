@@ -36,5 +36,6 @@ Architecture rtl of control_unit is
 	MemtoReg <= int_lw;
 	ALUsrc <=  int_lw or int_sw;	
 	ALUOp <= int_R_format & int_beq;
+	Branch <= int_beq;
 	
 end rtl;	

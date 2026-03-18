@@ -6,10 +6,10 @@ USE work.CEG3155_essentials_pkg.all;
 
 Entity PC is
 	PORT(
-		PCin : IN STD_logic_vector(7 downto 0);
+		PCin : IN STD_logic_vector(31 downto 0);
 		clock : IN STD_LOGIC;
 		i_resetbar : IN STD_LOGIC;
-		PCout : OUT STD_logic_vector(7 downto 0)
+		PCout : OUT STD_logic_vector(31 downto 0)
 	);
 	
 end;
@@ -20,6 +20,7 @@ Architecture rtl of PC is
 	Begin
 		---Acquire new PC and we 
 		PCreg : Entity work.reg32(rtl)
+			GENERIC MAP(N=>32)
 			PORT MAP(
 				i_resetbar => i_resetbar,
 				i_enable => '1',

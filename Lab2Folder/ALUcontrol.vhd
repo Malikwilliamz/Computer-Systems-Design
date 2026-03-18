@@ -19,7 +19,7 @@ Architecture rtl of ALUcontrol is
 	Begin
 	
 	operation(0) <= ALUop(1) and (funct(3) or funct(0));
-	operation(1) <= funct(2) nor ALUop(1);
+	operation(1) <= not(funct(2)) or  not(ALUop(1));
 	operation(2) <= ALUop(0) or (ALUop(1) and funct(1));
 	
 	

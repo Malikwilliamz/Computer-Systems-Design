@@ -11,6 +11,7 @@ Entity topLevel is
 	PORT(
 		ValueSelect : IN STD_LOGIC_VECTOR(2 downto 0);
 		GClock   : IN STD_LOGIC;
+		datamemclock : IN STD_LOGIC;
 		GReset  : IN STD_LOGIC;
 		
 		MuxOut : OUT STD_LOGIC_VECTOR(7 downto 0);
@@ -26,7 +27,12 @@ Entity topLevel is
 		Memreadout : OUT STD_LOGIC;
 		MemtoRegout : OUT STD_LOGIC;
 		ALUsrcout : OUT STD_LOGIC;
-		ALUOpout : OUT STD_LOGIC_vector(1 downto 0)
+		ALUOpout : OUT STD_LOGIC_vector(1 downto 0);
+		ALUopselout : OUT STD_LOGIC_VECTOR(2 downto 0);
+
+		---debug---
+		data_to_mem: OUT STD_LOGIC_VECTOR(7 downto 0);
+		mem: OUT STD_LOGIC_VECTOR(7 downto 0)
 		
 		);
 		
@@ -42,15 +48,15 @@ Architecture rtl of topLevel is
 	Signal int_ALUOp : STD_LOGIC_VECTOR(1 downto 0);
 	
 	---PC signals-----------
-	Signal int_PCin : STD_LOGIC_VECTOR(7 downto 0);
-	Signal int_PCout : STD_LOGIC_VECTOR(7 downto 0);
+	Signal int_PCin : STD_LOGIC_VECTOR(31 downto 0);
+	Signal int_PCout : STD_LOGIC_VECTOR(31 downto 0);
 	
 	---PC ALU1----------
-	Signal int_a, int_b, int_result  : STD_LOGIC_VECTOR(7 downto 0);
+	Signal int_a, int_b, int_result  : STD_LOGIC_VECTOR(31 downto 0);
 	Signal int_extendPCplus4   : STD_LOGIC_VECTOR(31 downto 0);
 	
    ---PC ALU2----------
-	Signal int_a2, int_b2, int_result2  : STD_LOGIC_VECTOR(7 downto 0);
+	Signal int_a2, int_b2, int_result2  : STD_LOGIC_VECTOR(31 downto 0);
 	
 	---Main ALU2----------
 	Signal int_a3, int_b3, int_result3  : STD_LOGIC_VECTOR(7 downto 0);
@@ -59,7 +65,7 @@ Architecture rtl of topLevel is
 	Signal int_ALUopsel: STD_LOGIC_VECTOR(2 downto 0);
 	Signal int_zeroflag : STD_LOGIC;
 	Signal int_addressextended2, int_writeALU : STD_LOGIC_VECTOR(7 downto 0);
-	Signal int_addressextended: STD_LOGIC_VECTOR(31 downto 0);
+	Signal int_addressextended, int_addressextendedbranch: STD_LOGIC_VECTOR(31 downto 0);
 	
 	---Register File Signals-----
 	Signal int_readreg1, int_readreg2, int_writereg : STD_LOGIC_VECTOR(4 downto 0);
@@ -85,7 +91,7 @@ Architecture rtl of topLevel is
 	Signal int_ALUselout : STD_LOGIC_VECTOR(2 downto 0); 
 	
 	----PC muxes----
-	Signal int_pc1muxout : STD_LOGIC_VECTOR(7 downto 0);
+	Signal int_pc1muxout : STD_LOGIC_VECTOR(31 downto 0);
 	
 	---Branch signals----
 	Signal int_zero, int_extender : STD_LOGIC_VECTOR(15 downto 0);
@@ -112,13 +118,13 @@ Architecture rtl of topLevel is
 	PC : Entity work.PC(rtl)
 		PORT MAP(
 			PCin => int_PCin,
-			clock => GClock,
+			clock => datamemclock,
 			i_resetbar => GReset,
 			PCout => int_PCout
 		);
 	---PC ALU1---------
 	PCALU1 : Entity work.addALU(rtl)
-		GENERIC MAP(N => 8)
+		--GENERIC MAP(N => 8)
 		PORT MAP(
 			i_a => int_PCout,
 			i_b => int_b,--4
@@ -129,7 +135,7 @@ Architecture rtl of topLevel is
 	---Instruction Mem----
 	instructions : Entity work.Instructionrom(rtl)
 		PORT MAP(
-			address => int_PCout,
+			address => int_PCout(7 downto 0),
 			inclock => Gclock,
 			q => int_instruction
 			
@@ -147,7 +153,7 @@ Architecture rtl of topLevel is
 	regFile : Entity work.registerFile(rtl)
 		PORT MAP(
 			i_resetbar => GReset,
-			i_clk => GClock,
+			i_clk => Gclock,
 			readRegister1 => int_instruction(25 downto 21),
 			readRegister2 => int_instruction(20 downto 16),
 			writeRegister => int_writereg,
@@ -198,10 +204,9 @@ Architecture rtl of topLevel is
 	---PC ALU2---------
 
 	PCALU2 : Entity work.addALU(rtl)
-		GENERIC MAP(N => 8)
 		PORT MAP(
 			i_a => int_result,
-			i_b => int_instruction(7 downto 0), 
+			i_b => int_addressextendedbranch, 
 			i_carry => '0',
 			i_addbar => '0',
 			o_result => int_result2
@@ -209,18 +214,28 @@ Architecture rtl of topLevel is
 		
 
 	---Data Memory---------
-	datamem : Entity work.Memoryram(rtl)
+	--datamem : Entity work.memRam(rtl)
+	--	PORT MAP(
+	--		address => int_result3,
+	--		i_resetbar => GReset,
+	--		i_data_to_write => int_readData2,
+	--		i_write_enable => int_Memwrite,
+	--		i_read_enable => int_MemRead,
+	--		inclock => GClock,
+	--		q => int_memout
+	--	);
+		
+	datamemOG : Entity work.Memoryram(rtl)
 		PORT MAP(
 			address => int_result3,
 			i_data_to_write => int_readData2,
 			i_write_enable => int_Memwrite,
-			inclock => GClock,
+			inclock => datamemclock,
 			q => int_memout
 		);
 		
 	--PC muxs----
 	pcmux1 : Entity work.mux21SingleCycleProc(rtl)
-		GENERIC MAP(G_WIDTH => 8)
 		PORT MAP(
 		   i_A => int_result,
 			i_B => int_result2, 
@@ -229,11 +244,11 @@ Architecture rtl of topLevel is
 		);
 		
 	pcmux2 : Entity work.mux21SingleCycleProc(rtl)
-		GENERIC MAP(G_WIDTH => 8)
+		--GENERIC MAP(G_WIDTH => 8)
 		PORT MAP(
 			i_A => int_pc1muxout,
-			i_B => int_instruction(7 downto 0), 
-			i_Sel => int_jump,
+			i_B => int_choppedextended, 
+			i_Sel => int_Jump,
 			o => int_PCin
 		);
 	
@@ -241,22 +256,28 @@ Architecture rtl of topLevel is
 	
 	
 	-- Converts the integer 4 into an 8-bit binary vector ("000...0100")
-	int_b <= std_logic_vector(to_unsigned(4, 8)); ---4 for incrementing the PC
+	int_b <= std_logic_vector(to_unsigned(4, 32)); ---4 for incrementing the PC
 	
 	---Assigning signals----
 	--int_a2 <= int_extendPCplus4;
 	int_IR <= int_instruction(31 downto 26);
 	int_readreg1 <= int_instruction(25 downto 21);
 	int_readreg2 <= int_instruction(20 downto 16);
-	int_extendPCplus4 <= "000000000000000000000000" & int_result;
+	--int_extendPCplus4 <= "000000000000000000000000" & int_result;
 	--for Jump instruction----
-	int_choppedshifted <= (27 downto 2 => int_chopped(25) )& "00";
-	int_choppedextended <= (31 downto 28 => int_result(7)) & int_choppedshifted;
+	int_choppedshifted <= int_instruction(25 downto 0) & "00";
+	int_choppedextended <= int_result(31 downto 28) & int_choppedshifted;
 	
 	
 	
 	--For Branch instruction-----
 	int_addressextended <= (31 downto 16 =>  int_instruction(15)) & int_instruction(15 downto 0);
+	shifty : Entity work.shifter(rtl)
+		PORT MAP(
+			i_value =>int_addressextended,
+			o_value =>int_addressextendedbranch
+		);
+		
 	int_addressextended2<= int_instruction(15) & int_instruction(6 downto 0);  --goes into ALU mux
 
 	
@@ -267,7 +288,7 @@ Architecture rtl of topLevel is
 	--Output mux----
 	mux_out : Entity work.mux81SingleCycleProc(rtl)
 		PORT MAP(
-			i_A => int_PCout,
+			i_A => int_PCout(7 downto 0),
 			i_B => int_result3,
 			i_C => int_readData1,
 			i_D => int_ReadData2,
@@ -290,12 +311,21 @@ Architecture rtl of topLevel is
 	MemWriteOut <= int_memwrite;
 	RegWriteOut <= int_regWrite;
 	datawritten <= int_writeData;
+	mem <= int_memout;
 	ALuOpout <= int_ALUop;
 	ALUsrcout <= int_ALUsrc;
 	Memreadout <= int_memRead;
 	MemtoRegout <= int_memToReg;
-
+	ALUopselout <= int_ALUselout;
 	
+	data_to_mem <= int_readData2;
+
+	--signextended <= int_addressextendedbranch;
+	--alu2out <= int_result2;
+	--alu1out <= int_result;
+	--jumpaddress <= int_choppedextended;
+	--mux1out <= int_pc1muxout;
+	--pcin <= int_PCin;
 	
 	
 	

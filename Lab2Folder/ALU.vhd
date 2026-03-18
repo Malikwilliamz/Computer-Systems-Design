@@ -11,6 +11,7 @@ ENTITY ALU IS
         i_b      : IN  std_logic_vector(N-1 downto 0);
 		  i_operation : IN STD_logic_vector(2 downto 0);
 		  
+		  addbar : OUT STD_LOGIC;
         o_result : OUT std_logic_vector(N-1 downto 0);
 		  zeroflag : OUT std_logic
     );
@@ -92,5 +93,6 @@ BEGIN
     
 	 zeroflag <= nor_reduce(int_result);
 	 o_result <= int_result;
+	 addbar <= int_addbar;
 	 
 END rtl;

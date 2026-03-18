@@ -31,7 +31,7 @@ BEGIN
     --------------------------------------------------------------------
     -- XOR B with addbar to support subtraction (B ⊕ 1 = NOT B)
     --------------------------------------------------------------------
-	 notzero <= not(nor_reduce(i_a));
+	 notzero <= not(nor_reduce(i_a) and nor_reduce(i_b));
     int_b1 <= i_b XOR (i_b'range => i_addbar);
 	 int_b <= std_logic_vector(unsigned(int_b1) + 1) when (i_addbar ='1' and notzero='1') else i_b;
 
